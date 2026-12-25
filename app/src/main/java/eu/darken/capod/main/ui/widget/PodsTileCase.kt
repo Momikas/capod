@@ -4,6 +4,7 @@ import androidx.annotation.LayoutRes
 import eu.darken.capod.R
 import eu.darken.capod.monitor.core.PodDevice
 import eu.darken.capod.pods.core.apple.PodModel
+import eu.darken.capod.pods.core.apple.aap.protocol.AapSetting.EarDetection.PodPlacement
 import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods
 import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods.LidState
 import java.util.concurrent.ConcurrentHashMap
@@ -23,12 +24,13 @@ internal enum class PodsTileCase {
             leftCharging: Boolean,
             rightCharging: Boolean,
             anyInEar: Boolean,
+            podsOutside: Int = 0,
         ): PodsTileCase? = when {
             // Listening with one pod while the other sits in the case: keep the normal pages.
-            anyInEar -> null
-            lid == LidState.CLOSED -> if (bothInCase) CLOSED else null
+            anyInEar || podsOutside == 2 -> null
+            lid == LidState.CLOSED -> if (bothInCase && podsOutside == 0) CLOSED else null
             lid != LidState.OPEN -> null
-            bothInCase || leftCharging == rightCharging -> OPEN_BOTH
+            (bothInCase && podsOutside == 0) || leftCharging == rightCharging -> OPEN_BOTH
             leftCharging -> OPEN_LEFT
             else -> OPEN_RIGHT
         }
@@ -90,6 +92,16 @@ private val MODELS_WITH_ARTWORK = setOf(
 internal val PodDevice.hasPodsTileArtwork: Boolean
     get() = model in MODELS_WITH_ARTWORK
 
+/**
+ * Pods that say over the direct connection that they are out of the case. Advertisements can be up
+ * to 20s old, so after taking the pods out they may still claim to be inside.
+ */
+private val PodDevice.podsOutsideCase: Int
+    get() = aap?.aapEarDetection
+        ?.let { listOf(it.primaryPod, it.secondaryPod) }
+        ?.count { it == PodPlacement.IN_EAR || it == PodPlacement.NOT_IN_EAR }
+        ?: 0
+
 internal val PodDevice.podsTileCase: PodsTileCase?
     get() = if (hasPodsTileArtwork) {
         PodsTileCase.from(
@@ -99,6 +111,7 @@ internal val PodDevice.podsTileCase: PodsTileCase?
             leftCharging = isLeftPodCharging == true,
             rightCharging = isRightPodCharging == true,
             anyInEar = isLeftInEar == true || isRightInEar == true,
+            podsOutside = podsOutsideCase,
         )
     } else {
         null

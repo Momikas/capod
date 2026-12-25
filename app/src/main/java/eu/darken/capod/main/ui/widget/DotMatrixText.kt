@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.annotation.ColorInt
+import kotlin.math.roundToInt
 
 /**
  * Renders short battery strings as dots. Widgets can't use bundled fonts for text, so this is drawn
@@ -37,10 +38,13 @@ internal object DotMatrixText {
         return glyphs.sumOf { it.first().length } + GLYPH_GAP * (glyphs.size - 1)
     }
 
-    /** [pitchPx] is the distance between two dot centers. */
+    /**
+     * [pitchPx] is the distance between two dot centers. Half a dot of margin on every side keeps
+     * the outer dots whole when the launcher rounds the view size down.
+     */
     fun render(text: String, pitchPx: Float, @ColorInt color: Int): Bitmap {
-        val width = (columns(text) * pitchPx).toInt().coerceAtLeast(1)
-        val height = (ROWS * pitchPx).toInt().coerceAtLeast(1)
+        val width = ((columns(text) + 1) * pitchPx).roundToInt().coerceAtLeast(1)
+        val height = ((ROWS + 1) * pitchPx).roundToInt().coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
@@ -51,7 +55,7 @@ internal object DotMatrixText {
             glyph.forEachIndexed { y, row ->
                 row.forEachIndexed { x, dot ->
                     if (dot == '#') {
-                        canvas.drawCircle((column + x + 0.5f) * pitchPx, (y + 0.5f) * pitchPx, radius, paint)
+                        canvas.drawCircle((column + x + 1f) * pitchPx, (y + 1f) * pitchPx, radius, paint)
                     }
                 }
             }

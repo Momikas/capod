@@ -24,14 +24,12 @@ import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -40,18 +38,17 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import eu.darken.capod.R
 import eu.darken.capod.main.ui.MainActivity
 
-private const val PAGE_BATTERY = 1L
-private const val PAGE_NOISE = 2L
-
-/** Two full-height pages in a scrolling list: pods with battery, then noise control. */
+/** Two pages, pods with battery and noise control, with page dots that stay in place. */
 @Composable
 internal fun GlancePodsTileContent(
     state: PodsTileRenderState,
     size: DpSize,
     context: Context,
     appWidgetId: Int,
+    pager: PodsTilePager.View = PodsTilePager.View(),
 ) {
     val openApp = GlanceModifier.clickable(
         actionStartActivity(
@@ -91,18 +88,68 @@ internal fun GlancePodsTileContent(
             is PodsTileRenderState.Case -> CasePage(state, size, context, openApp)
 
             is PodsTileRenderState.Live -> if (state.noise == null) {
-                BatteryPage(state, size, context, openApp, showDots = false)
+                BatteryPage(state, size, context, openApp)
             } else {
-                LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
-                    item(itemId = PAGE_BATTERY) {
-                        BatteryPage(state, size, context, openApp, showDots = true)
-                    }
-                    item(itemId = PAGE_NOISE) {
-                        NoisePage(state.noise, state.fgColor, size, appWidgetId)
-                    }
-                }
+                Pages(state, state.noise, size, context, appWidgetId, pager)
             }
         }
+    }
+}
+
+@Composable
+private fun Pages(
+    state: PodsTileRenderState.Live,
+    noise: PodsTileRenderState.Noise,
+    size: DpSize,
+    context: Context,
+    appWidgetId: Int,
+    pager: PodsTilePager.View,
+) {
+    val turning = pager.turn != 0
+    val forward = pager.page == PodsTilePage.NOISE
+
+    // The page that leaves is drawn first, so taps always reach the current one.
+    if (turning) {
+        val leaving = if (forward) PodsTilePage.BATTERY else PodsTilePage.NOISE
+        val layoutRes = if (forward) R.layout.pods_tile_page_leave_up else R.layout.pods_tile_page_leave_down
+        AndroidRemoteViews(RemoteViews(context.packageName, layoutRes), R.id.pods_tile_container) {
+            Page(leaving, state, noise, size, context, appWidgetId)
+        }
+    }
+
+    val enterRes = when {
+        !turning -> R.layout.pods_tile_page_still
+        forward -> R.layout.pods_tile_page_enter_from_below
+        else -> R.layout.pods_tile_page_enter_from_above
+    }
+    AndroidRemoteViews(RemoteViews(context.packageName, enterRes), R.id.pods_tile_container) {
+        Page(pager.page, state, noise, size, context, appWidgetId)
+    }
+
+    PageDots(forward, turning, state.fgColor, context)
+}
+
+@Composable
+private fun Page(
+    page: PodsTilePage,
+    state: PodsTileRenderState.Live,
+    noise: PodsTileRenderState.Noise,
+    size: DpSize,
+    context: Context,
+    appWidgetId: Int,
+) {
+    val target = if (page == PodsTilePage.BATTERY) PodsTilePage.NOISE else PodsTilePage.BATTERY
+    val turnPage = GlanceModifier.clickable(
+        actionRunCallback<PodsTilePageCallback>(
+            actionParametersOf(
+                PodsTilePageCallback.PAGE_KEY to target.name,
+                PodsTilePageCallback.WIDGET_ID_KEY to appWidgetId,
+            )
+        )
+    )
+    when (page) {
+        PodsTilePage.BATTERY -> BatteryPage(state, size, context, turnPage)
+        PodsTilePage.NOISE -> NoisePage(noise, state.fgColor, size, appWidgetId, turnPage)
     }
 }
 
@@ -123,13 +170,13 @@ private fun CasePage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = GlanceModifier.size(min(size.width, size.height) * 0.7f)) {
+        Box(modifier = GlanceModifier.size(min(size.width, size.height) * 0.68f)) {
             AndroidRemoteViews(remoteViews = artwork)
         }
         Image(
             provider = ImageProvider(DotMatrixText.render(state.battery, pitch.value * density, state.fgColor)),
             contentDescription = "${state.label}: ${state.battery}",
-            modifier = GlanceModifier.width(pitch * columns).height(pitch * 7),
+            modifier = GlanceModifier.width(pitch * (columns + 1)).height(pitch * 8),
         )
     }
 }
@@ -139,16 +186,15 @@ private fun BatteryPage(
     state: PodsTileRenderState.Live,
     size: DpSize,
     context: Context,
-    openApp: GlanceModifier,
-    showDots: Boolean,
+    onTap: GlanceModifier,
 ) {
     val density = context.resources.displayMetrics.density
     val text = state.batteries.joinToString("  ")
     // Shrinks on narrow tiles, where "100%  100%  100%" would otherwise be cut off.
     val columns = DotMatrixText.columns(text).coerceAtLeast(1)
-    val pitch = min((size.width - 28.dp) / columns, 1.6.dp).coerceAtLeast(0.6.dp)
+    val pitch = min((size.width - 28.dp) / (columns + 1), 1.6.dp).coerceAtLeast(0.6.dp)
 
-    Box(modifier = openApp.fillMaxWidth().height(size.height)) {
+    Box(modifier = onTap.width(size.width).height(size.height)) {
         Column(
             modifier = GlanceModifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -163,10 +209,9 @@ private fun BatteryPage(
             Image(
                 provider = ImageProvider(DotMatrixText.render(text, pitch.value * density, state.fgColor)),
                 contentDescription = state.batteries.joinToString(),
-                modifier = GlanceModifier.width(pitch * columns).height(pitch * 7),
+                modifier = GlanceModifier.width(pitch * (columns + 1)).height(pitch * 8),
             )
         }
-        if (showDots) PageDots(activePage = 0, color = state.fgColor)
     }
 }
 
@@ -176,6 +221,7 @@ private fun NoisePage(
     fgColor: Int,
     size: DpSize,
     appWidgetId: Int,
+    onTap: GlanceModifier,
 ) {
     val circle = min(min(size.width, size.height) * 0.37f, 72.dp)
     val tint = if (noise.next == null) ColorUtils.setAlphaComponent(fgColor, 110) else fgColor
@@ -190,7 +236,7 @@ private fun NoisePage(
         )
     } ?: GlanceModifier
 
-    Box(modifier = GlanceModifier.fillMaxWidth().height(size.height)) {
+    Box(modifier = onTap.width(size.width).height(size.height)) {
         Column(
             modifier = GlanceModifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -213,29 +259,40 @@ private fun NoisePage(
             Spacer(modifier = GlanceModifier.height(8.dp))
             Text(text = noise.label, style = tileText(fgColor), maxLines = 1)
         }
-        PageDots(activePage = 1, color = fgColor)
     }
 }
 
+/** Sits on top of the pages and doesn't move with them, only the bright dot travels. */
 @Composable
-private fun PageDots(activePage: Int, color: Int) {
+private fun PageDots(onSecondPage: Boolean, turning: Boolean, color: Int, context: Context) {
     Box(
         modifier = GlanceModifier.fillMaxSize().padding(end = 8.dp),
         contentAlignment = Alignment.CenterEnd,
     ) {
-        Column {
-            repeat(2) { page ->
-                if (page > 0) Spacer(modifier = GlanceModifier.height(5.dp))
-                val alpha = if (page == activePage) 255 else 90
-                Spacer(
-                    modifier = GlanceModifier
-                        .size(4.dp)
-                        .background(tileColor(ColorUtils.setAlphaComponent(color, alpha)))
-                        .cornerRadius(2.dp),
-                )
+        Box(modifier = GlanceModifier.width(4.dp).height(13.dp)) {
+            Column {
+                Dot(ColorUtils.setAlphaComponent(color, 90))
+                Spacer(modifier = GlanceModifier.height(5.dp))
+                Dot(ColorUtils.setAlphaComponent(color, 90))
+            }
+            val layoutRes = when {
+                !turning -> R.layout.pods_tile_page_still
+                onSecondPage -> R.layout.pods_tile_dot_down
+                else -> R.layout.pods_tile_dot_up
+            }
+            AndroidRemoteViews(RemoteViews(context.packageName, layoutRes), R.id.pods_tile_container) {
+                Column(modifier = GlanceModifier.width(4.dp).height(13.dp)) {
+                    if (onSecondPage) Spacer(modifier = GlanceModifier.height(9.dp))
+                    Dot(color)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun Dot(color: Int) {
+    Spacer(modifier = GlanceModifier.size(4.dp).background(tileColor(color)).cornerRadius(2.dp))
 }
 
 private fun dimmedPods(context: Context, iconRes: Int, side: Dp): Bitmap {

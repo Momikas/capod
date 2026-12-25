@@ -3,6 +3,8 @@ package eu.darken.capod.main.ui.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.annotation.Keep
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.glance.GlanceId
 import androidx.glance.LocalSize
@@ -30,7 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 
-/** Two-page tile: pods with battery levels, swipe up for noise control. */
+/** Two-page tile: pods with battery levels, tap for noise control. */
 class PodsTileGlanceWidget : GlanceAppWidget() {
 
     override val sizeMode = SizeMode.Exact
@@ -100,6 +102,7 @@ class PodsTileGlanceWidget : GlanceAppWidget() {
                 },
             )
             val config = inputs.config
+            val pagerViews by PodsTilePager.SHARED.views.collectAsState()
 
             val state = if (config != null) {
                 log(TAG, VERBOSE) { "render(appWidgetId=$appWidgetId, deviceKey=${inputs.device?.toWidgetKey()})" }
@@ -124,6 +127,7 @@ class PodsTileGlanceWidget : GlanceAppWidget() {
                 size = LocalSize.current,
                 context = context,
                 appWidgetId = appWidgetId,
+                pager = pagerViews[appWidgetId] ?: PodsTilePager.View(),
             )
         }
     }

@@ -32,7 +32,8 @@ class PodsTileTest : BaseTest() {
         left: Boolean = false,
         right: Boolean = false,
         inEar: Boolean = false,
-    ) = PodsTileCase.from(lid, bothInCase = both, leftCharging = left, rightCharging = right, anyInEar = inEar)
+        outside: Int = 0,
+    ) = PodsTileCase.from(lid, bothInCase = both, leftCharging = left, rightCharging = right, anyInEar = inEar, podsOutside = outside)
 
     @Test fun `open case shows the pods that are inside`() {
         case(LidState.OPEN, left = true) shouldBe PodsTileCase.OPEN_LEFT
@@ -46,6 +47,26 @@ class PodsTileTest : BaseTest() {
         case(LidState.CLOSED, both = true) shouldBe PodsTileCase.CLOSED
         case(LidState.NOT_IN_CASE) shouldBe null
         case(null) shouldBe null
+    }
+
+    @Test fun `old advertisements don't show the case once the pods are out`() {
+        case(LidState.CLOSED, both = true, outside = 2) shouldBe null
+        case(LidState.OPEN, both = true, outside = 2) shouldBe null
+        case(LidState.CLOSED, both = true, outside = 1) shouldBe null
+        case(LidState.OPEN, both = true, left = true, outside = 1) shouldBe PodsTileCase.OPEN_LEFT
+    }
+
+    @Test fun `pages turn once and settle`() {
+        val pager = PodsTilePager()
+        pager.turnTo(1, PodsTilePage.BATTERY) shouldBe null
+        val first = pager.turnTo(1, PodsTilePage.NOISE)!!
+        pager.views.value[1] shouldBe PodsTilePager.View(PodsTilePage.NOISE, first)
+        val second = pager.turnTo(1, PodsTilePage.BATTERY)!!
+        // A late settle from the first turn must not cut off the second one.
+        pager.settle(1, first)
+        pager.views.value[1] shouldBe PodsTilePager.View(PodsTilePage.BATTERY, second)
+        pager.settle(1, second)
+        pager.views.value[1] shouldBe PodsTilePager.View(PodsTilePage.BATTERY, 0)
     }
 
     @Test fun `adding a pod drops it in, updates keep the animation`() {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widgets can't start an animation themselves, but an indeterminate ProgressBar starts its drawable. -->
+<!-- Widgets can't start an animation themselves, but an indeterminate ProgressBar starts its drawable.
+     The large minimum size makes it fill its box, otherwise the frames keep their own pixel size. -->
 <ProgressBar xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,5 +9,5 @@
     android:indeterminateOnly="true"
     android:maxWidth="1000dp"
     android:maxHeight="1000dp"
-    android:minWidth="24dp"
-    android:minHeight="24dp" />
+    android:minWidth="600dp"
+    android:minHeight="600dp" />
