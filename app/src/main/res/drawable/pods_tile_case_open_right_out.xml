@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<animation-list xmlns:android="http://schemas.android.com/apk/res/android"
+    android:oneshot="true">
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_00"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_01"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_02"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_03"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_04"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_05"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_06"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_07"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_08"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_09"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_10"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_11"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_12"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_13"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_14"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_open_right_out_15"
+        android:duration="33" />
+</animation-list>

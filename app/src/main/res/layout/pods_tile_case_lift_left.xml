@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widgets can't start an animation, but an indeterminate ProgressBar starts its drawable.
+     The large minimum size makes it fill the tile instead of keeping the frames' pixel size. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ProgressBar
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/pods_tile_case_lift_left"
+        android:indeterminateOnly="true"
+        android:maxWidth="1000dp"
+        android:maxHeight="1000dp"
+        android:minWidth="600dp"
+        android:minHeight="600dp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layoutAnimation="@anim/pods_tile_from_left_once">
+
+        <ImageView
+            android:id="@+id/pods_tile_case_number"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layoutAnimation="@anim/pods_tile_fade_in_once">
+
+        <ImageView
+            android:id="@+id/pods_tile_bud_number"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no" />
+    </FrameLayout>
+</FrameLayout>

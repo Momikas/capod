@@ -41,6 +41,8 @@ internal sealed class PodsTileRenderState {
         val label: String,
         val animation: PodsTileCaseAnimation,
         val battery: String,
+        /** The pod that is out of the case, shown next to it. */
+        val looseBud: LooseBud?,
     ) : PodsTileRenderState()
 
     data class Message(
@@ -48,6 +50,8 @@ internal sealed class PodsTileRenderState {
         override val fgColor: Int,
         val text: String,
     ) : PodsTileRenderState()
+
+    data class LooseBud(val onRight: Boolean, val battery: String)
 
     data class Noise(
         @DrawableRes val icon: Int,
@@ -92,6 +96,13 @@ internal object PodsTileStateMapper {
             label = profileLabel ?: device.getLabel(context),
             animation = caseAnimation,
             battery = formatPercent(device.batteryCase),
+            looseBud = when (device.podsTileCase) {
+                PodsTileCase.LEFT_OUT ->
+                    PodsTileRenderState.LooseBud(onRight = false, battery = formatPercent(device.batteryLeft))
+                PodsTileCase.RIGHT_OUT ->
+                    PodsTileRenderState.LooseBud(onRight = true, battery = formatPercent(device.batteryRight))
+                else -> null
+            },
         )
         else -> PodsTileRenderState.Live(
             bgColor = bgColor(theme),

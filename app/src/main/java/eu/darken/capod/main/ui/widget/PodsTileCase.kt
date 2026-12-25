@@ -9,11 +9,11 @@ import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods
 import eu.darken.capod.pods.core.apple.ble.devices.DualApplePods.LidState
 import java.util.concurrent.ConcurrentHashMap
 
-/** What the charging case looks like, while the tile shows it instead of the pods. */
+/** What the charging case looks like, while the tile shows it instead of the pages. */
 internal enum class PodsTileCase {
-    OPEN_LEFT,
-    OPEN_RIGHT,
-    OPEN_BOTH,
+    LEFT_OUT,
+    RIGHT_OUT,
+    BOTH_IN,
     CLOSED,
     ;
 
@@ -23,38 +23,47 @@ internal enum class PodsTileCase {
             bothInCase: Boolean,
             leftCharging: Boolean,
             rightCharging: Boolean,
-            anyInEar: Boolean,
+            leftInEar: Boolean = false,
+            rightInEar: Boolean = false,
             podsOutside: Int = 0,
-        ): PodsTileCase? = when {
-            // Listening with one pod while the other sits in the case: keep the normal pages.
-            anyInEar || podsOutside == 2 -> null
-            lid == LidState.CLOSED -> if (bothInCase && podsOutside == 0) CLOSED else null
-            lid != LidState.OPEN -> null
-            (bothInCase && podsOutside == 0) || leftCharging == rightCharging -> OPEN_BOTH
-            leftCharging -> OPEN_LEFT
-            else -> OPEN_RIGHT
+        ): PodsTileCase? {
+            val allInside = bothInCase && podsOutside == 0 && !leftInEar && !rightInEar
+            return when {
+                podsOutside == 2 || (leftInEar && rightInEar) -> null
+                // With one pod in use and the case shut, the pages are more useful.
+                lid == LidState.CLOSED -> if (allInside) CLOSED else null
+                lid != LidState.OPEN -> null
+                leftInEar -> LEFT_OUT
+                rightInEar -> RIGHT_OUT
+                // A pod only charges inside the case.
+                allInside || leftCharging == rightCharging -> BOTH_IN
+                leftCharging -> RIGHT_OUT
+                else -> LEFT_OUT
+            }
         }
     }
 }
 
 internal enum class PodsTileCaseAnimation(@LayoutRes val layoutRes: Int) {
-    LID_OPENS_LEFT(R.layout.pods_tile_case_open_left),
-    LID_OPENS_RIGHT(R.layout.pods_tile_case_open_right),
-    LID_OPENS_BOTH(R.layout.pods_tile_case_open_both),
-    LEFT_DROPS_IN(R.layout.pods_tile_case_insert_left),
-    RIGHT_DROPS_IN(R.layout.pods_tile_case_insert_right),
+    LID_OPENS(R.layout.pods_tile_case_open_both),
+    LID_OPENS_LEFT_OUT(R.layout.pods_tile_case_open_left_out),
+    LID_OPENS_RIGHT_OUT(R.layout.pods_tile_case_open_right_out),
+    LEFT_LIFTS_OUT(R.layout.pods_tile_case_lift_left),
+    RIGHT_LIFTS_OUT(R.layout.pods_tile_case_lift_right),
+    LEFT_DROPS_IN(R.layout.pods_tile_case_drop_left),
+    RIGHT_DROPS_IN(R.layout.pods_tile_case_drop_right),
     LID_CLOSES(R.layout.pods_tile_case_close),
     ;
 
     companion object {
         fun between(previous: PodsTileCase?, current: PodsTileCase): PodsTileCaseAnimation = when (current) {
             PodsTileCase.CLOSED -> LID_CLOSES
-            PodsTileCase.OPEN_LEFT -> LID_OPENS_LEFT
-            PodsTileCase.OPEN_RIGHT -> LID_OPENS_RIGHT
-            PodsTileCase.OPEN_BOTH -> when (previous) {
-                PodsTileCase.OPEN_LEFT -> RIGHT_DROPS_IN
-                PodsTileCase.OPEN_RIGHT -> LEFT_DROPS_IN
-                else -> LID_OPENS_BOTH
+            PodsTileCase.LEFT_OUT -> if (previous == PodsTileCase.BOTH_IN) LEFT_LIFTS_OUT else LID_OPENS_LEFT_OUT
+            PodsTileCase.RIGHT_OUT -> if (previous == PodsTileCase.BOTH_IN) RIGHT_LIFTS_OUT else LID_OPENS_RIGHT_OUT
+            PodsTileCase.BOTH_IN -> when (previous) {
+                PodsTileCase.LEFT_OUT -> LEFT_DROPS_IN
+                PodsTileCase.RIGHT_OUT -> RIGHT_DROPS_IN
+                else -> LID_OPENS
             }
         }
     }
@@ -107,10 +116,10 @@ internal val PodDevice.podsTileCase: PodsTileCase?
         PodsTileCase.from(
             lid = caseLidState,
             bothInCase = (ble as? DualApplePods)?.areBothPodsInCase == true,
-            // A pod only charges inside the case.
             leftCharging = isLeftPodCharging == true,
             rightCharging = isRightPodCharging == true,
-            anyInEar = isLeftInEar == true || isRightInEar == true,
+            leftInEar = isLeftInEar == true,
+            rightInEar = isRightInEar == true,
             podsOutside = podsOutsideCase,
         )
     } else {

@@ -1,18 +1,16 @@
 package eu.darken.capod.main.ui.widget
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.annotation.ColorInt
-import kotlin.math.roundToInt
 
 /**
  * Renders short battery strings as dots. Widgets can't use bundled fonts for text, so this is drawn
- * into a bitmap instead. Every glyph is 7 rows high; width varies.
+ * onto a canvas instead. Every glyph is 7 rows high; width varies.
  */
 internal object DotMatrixText {
 
-    private const val ROWS = 7
+    const val ROWS = 7
     private const val GLYPH_GAP = 1
 
     private val GLYPHS: Map<Char, List<String>> = mapOf(
@@ -38,29 +36,22 @@ internal object DotMatrixText {
         return glyphs.sumOf { it.first().length } + GLYPH_GAP * (glyphs.size - 1)
     }
 
-    /**
-     * [pitchPx] is the distance between two dot centers. Half a dot of margin on every side keeps
-     * the outer dots whole when the launcher rounds the view size down.
-     */
-    fun render(text: String, pitchPx: Float, @ColorInt color: Int): Bitmap {
-        val width = ((columns(text) + 1) * pitchPx).roundToInt().coerceAtLeast(1)
-        val height = ((ROWS + 1) * pitchPx).roundToInt().coerceAtLeast(1)
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
+    /** Draws [text] centered on [centerX]. [pitchPx] is the distance between two dot centers. */
+    fun draw(canvas: Canvas, text: String, centerX: Float, top: Float, pitchPx: Float, @ColorInt color: Int) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         val radius = pitchPx * 0.42f
+        val left = centerX - columns(text) * pitchPx / 2
 
         var column = 0
         text.mapNotNull { GLYPHS[it] }.forEach { glyph ->
             glyph.forEachIndexed { y, row ->
                 row.forEachIndexed { x, dot ->
                     if (dot == '#') {
-                        canvas.drawCircle((column + x + 1f) * pitchPx, (y + 1f) * pitchPx, radius, paint)
+                        canvas.drawCircle(left + (column + x + 0.5f) * pitchPx, top + (y + 0.5f) * pitchPx, radius, paint)
                     }
                 }
             }
             column += glyph.first().length + GLYPH_GAP
         }
-        return bitmap
     }
 }

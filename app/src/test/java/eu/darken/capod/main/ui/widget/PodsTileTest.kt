@@ -31,20 +31,23 @@ class PodsTileTest : BaseTest() {
         both: Boolean = false,
         left: Boolean = false,
         right: Boolean = false,
-        inEar: Boolean = false,
+        leftEar: Boolean = false,
+        rightEar: Boolean = false,
         outside: Int = 0,
-    ) = PodsTileCase.from(lid, bothInCase = both, leftCharging = left, rightCharging = right, anyInEar = inEar, podsOutside = outside)
+    ) = PodsTileCase.from(lid, both, left, right, leftEar, rightEar, outside)
 
-    @Test fun `open case shows the pods that are inside`() {
-        case(LidState.OPEN, left = true) shouldBe PodsTileCase.OPEN_LEFT
-        case(LidState.OPEN, right = true) shouldBe PodsTileCase.OPEN_RIGHT
-        case(LidState.OPEN, both = true, left = true) shouldBe PodsTileCase.OPEN_BOTH
+    @Test fun `open case shows which pod is out`() {
+        case(LidState.OPEN, left = true) shouldBe PodsTileCase.RIGHT_OUT
+        case(LidState.OPEN, right = true) shouldBe PodsTileCase.LEFT_OUT
+        case(LidState.OPEN, both = true, left = true) shouldBe PodsTileCase.BOTH_IN
+        case(LidState.OPEN, left = true, rightEar = true) shouldBe PodsTileCase.RIGHT_OUT
+        case(LidState.OPEN, both = true, leftEar = true) shouldBe PodsTileCase.LEFT_OUT
     }
 
-    @Test fun `case is hidden when a pod is worn or it is closed without both pods`() {
-        case(LidState.OPEN, left = true, inEar = true) shouldBe null
-        case(LidState.CLOSED, left = true) shouldBe null
+    @Test fun `closed case only shows with both pods inside`() {
         case(LidState.CLOSED, both = true) shouldBe PodsTileCase.CLOSED
+        case(LidState.CLOSED, left = true) shouldBe null
+        case(LidState.CLOSED, both = true, leftEar = true) shouldBe null
         case(LidState.NOT_IN_CASE) shouldBe null
         case(null) shouldBe null
     }
@@ -52,8 +55,9 @@ class PodsTileTest : BaseTest() {
     @Test fun `old advertisements don't show the case once the pods are out`() {
         case(LidState.CLOSED, both = true, outside = 2) shouldBe null
         case(LidState.OPEN, both = true, outside = 2) shouldBe null
+        case(LidState.OPEN, leftEar = true, rightEar = true) shouldBe null
         case(LidState.CLOSED, both = true, outside = 1) shouldBe null
-        case(LidState.OPEN, both = true, left = true, outside = 1) shouldBe PodsTileCase.OPEN_LEFT
+        case(LidState.OPEN, both = true, left = true, outside = 1) shouldBe PodsTileCase.RIGHT_OUT
     }
 
     @Test fun `pages turn once and settle`() {
@@ -69,15 +73,17 @@ class PodsTileTest : BaseTest() {
         pager.views.value[1] shouldBe PodsTilePager.View(PodsTilePage.BATTERY, 0)
     }
 
-    @Test fun `adding a pod drops it in, updates keep the animation`() {
+    @Test fun `moving a pod animates it, updates keep the animation`() {
         val tracker = PodsTileCaseTracker()
-        tracker.update(1, PodsTileCase.OPEN_LEFT) shouldBe PodsTileCaseAnimation.LID_OPENS_LEFT
-        tracker.update(1, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.RIGHT_DROPS_IN
-        tracker.update(1, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.RIGHT_DROPS_IN
+        tracker.update(1, PodsTileCase.RIGHT_OUT) shouldBe PodsTileCaseAnimation.LID_OPENS_RIGHT_OUT
+        tracker.update(1, PodsTileCase.BOTH_IN) shouldBe PodsTileCaseAnimation.RIGHT_DROPS_IN
+        tracker.update(1, PodsTileCase.BOTH_IN) shouldBe PodsTileCaseAnimation.RIGHT_DROPS_IN
+        tracker.update(1, PodsTileCase.LEFT_OUT) shouldBe PodsTileCaseAnimation.LEFT_LIFTS_OUT
+        tracker.update(1, PodsTileCase.BOTH_IN) shouldBe PodsTileCaseAnimation.LEFT_DROPS_IN
         tracker.update(1, PodsTileCase.CLOSED) shouldBe PodsTileCaseAnimation.LID_CLOSES
-        tracker.update(1, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.LID_OPENS_BOTH
+        tracker.update(1, PodsTileCase.BOTH_IN) shouldBe PodsTileCaseAnimation.LID_OPENS
         tracker.update(1, null) shouldBe null
-        tracker.update(2, PodsTileCase.OPEN_BOTH) shouldBe PodsTileCaseAnimation.LID_OPENS_BOTH
+        tracker.update(2, PodsTileCase.BOTH_IN) shouldBe PodsTileCaseAnimation.LID_OPENS
     }
 
     @Test fun `battery text`() {

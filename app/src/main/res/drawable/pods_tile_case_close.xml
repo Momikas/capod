@@ -2,45 +2,51 @@
 <animation-list xmlns:android="http://schemas.android.com/apk/res/android"
     android:oneshot="true">
     <item
-        android:drawable="@drawable/pods_tile_open_both_13"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_00"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_12"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_01"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_11"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_02"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_10"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_03"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_09"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_04"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_08"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_05"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_07"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_06"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_06"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_07"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_05"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_08"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_04"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_09"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_03"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_10"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_02"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_11"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_01"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_12"
+        android:duration="33" />
     <item
-        android:drawable="@drawable/pods_tile_open_both_00"
-        android:duration="40" />
+        android:drawable="@drawable/pods_tile_close_13"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_close_14"
+        android:duration="33" />
+    <item
+        android:drawable="@drawable/pods_tile_close_15"
+        android:duration="33" />
 </animation-list>
