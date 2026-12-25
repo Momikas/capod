@@ -46,6 +46,14 @@ internal object PodsTileSwipeDocument {
 
         op(LAYOUT_ROOT); int(1)
         box(id = 2) {
+            if (input.batteryPageClickable) {
+                tapArea(6, BATTERY_AREA_SHIFT, input, ACTION_BATTERY_PAGE)
+            }
+            if (input.buttonClickable) {
+                tapArea(20, NOISE_AREA_SHIFT, input, ACTION_NOISE_BUTTON, input.buttonSide, input.buttonLift)
+            }
+
+            // Has to come last: Android 17 only passes a touch to the topmost layer that takes it.
             op(LAYOUT_CANVAS); int(4); int(-1)
             fill()
             op(LAYOUT_CONTENT); int(12)
@@ -54,13 +62,6 @@ internal object PodsTileSwipeDocument {
             end()
             end()
             end()
-
-            if (input.batteryPageClickable) {
-                tapArea(6, BATTERY_AREA_SHIFT, input, ACTION_BATTERY_PAGE)
-            }
-            if (input.buttonClickable) {
-                tapArea(20, NOISE_AREA_SHIFT, input, ACTION_NOISE_BUTTON, input.buttonSide, input.buttonLift)
-            }
         }
         end()
     }
@@ -85,8 +86,9 @@ internal object PodsTileSwipeDocument {
         expression(NOISE_TOP, 1f, s, SUB, h, MUL)
         expression(NOISE_BOTTOM, 2f, s, SUB, h, MUL)
         // Tap areas are only in reach while their page is at rest.
-        expression(BATTERY_AREA_SHIFT, s, 0.04f, DIV, FLOOR, 1f, MIN, OUT_OF_REACH, MUL)
-        expression(NOISE_AREA_SHIFT, s, 1f, SUB, ABS, 0.04f, DIV, FLOOR, 1f, MIN, OUT_OF_REACH, MUL)
+        val outOfReach = 2f * input.height
+        expression(BATTERY_AREA_SHIFT, s, 0.04f, DIV, FLOOR, 1f, MIN, outOfReach, MUL)
+        expression(NOISE_AREA_SHIFT, s, 1f, SUB, ABS, 0.04f, DIV, FLOOR, 1f, MIN, outOfReach, MUL)
 
         draw(BATTERY_PAGE, 0f, ref(BATTERY_TOP), w, ref(NOISE_TOP))
         draw(NOISE_PAGE, 0f, ref(NOISE_TOP), w, ref(NOISE_BOTTOM))
@@ -106,10 +108,11 @@ internal object PodsTileSwipeDocument {
         id: Int,
         width: Float? = null,
         height: Float? = null,
+        vertical: Int = CENTER,
         modifiers: () -> Unit = {},
         content: () -> Unit,
     ) {
-        op(LAYOUT_BOX); int(id); int(-1); int(CENTER); int(CENTER)
+        op(LAYOUT_BOX); int(id); int(-1); int(CENTER); int(vertical)
         if (width == null || height == null) {
             fill()
         } else {
@@ -123,15 +126,17 @@ internal object PodsTileSwipeDocument {
         end()
     }
 
+    // The 1 is a fraction. Android 16 ignores it, from Android 17 on a 0 means no size at all.
     private fun Writer.fill() {
-        op(MODIFIER_WIDTH); int(FILL); float(0f)
-        op(MODIFIER_HEIGHT); int(FILL); float(0f)
+        op(MODIFIER_WIDTH); int(FILL); float(1f)
+        op(MODIFIER_HEIGHT); int(FILL); float(1f)
     }
 
     /**
      * An invisible button inside a box that is scrolled by [shift]. Lifting the finger always counts
      * as a tap where it went down, so without the shift every swipe would press something. Toggling
-     * the visibility doesn't work, the Android 16 player can lose the change.
+     * the visibility doesn't work, the Android 16 player can lose the change. The content is three
+     * tiles high with the button in the first one, since Android 17 only scrolls as far as it goes.
      */
     private fun Writer.tapArea(
         id: Int,
@@ -143,7 +148,7 @@ internal object PodsTileSwipeDocument {
     ) {
         val width = side ?: input.width.toFloat()
         val height = side ?: input.height.toFloat()
-        box(id, modifiers = {
+        box(id, vertical = TOP, modifiers = {
             op(MODIFIER_SCROLL); int(0); float(ref(shift)); float(ref(id + 200)); float(ref(id + 201))
             // The player only scrolls if there is a touch expression, this one has no effect.
             op(TOUCH_EXPRESSION); int(id + 202); float(0f); float(0f); float(0f); float(0f); int(0)
@@ -151,8 +156,8 @@ internal object PodsTileSwipeDocument {
             int(STOP_INSTANTLY shl 16); int(0)
             end()
         }) {
-            box(id + 2, input.width.toFloat(), input.height.toFloat(), modifiers = {
-                op(MODIFIER_PADDING); float(0f); float(0f); float(0f); float(lift)
+            box(id + 2, input.width.toFloat(), input.height * 3f, modifiers = {
+                op(MODIFIER_PADDING); float(0f); float(0f); float(0f); float(input.height * 2f + lift)
             }) {
                 box(id + 4, width, height, modifiers = {
                     if (side != null) {
@@ -228,9 +233,9 @@ internal object PodsTileSwipeDocument {
     private const val EXACT = 0
     private const val FILL = 1
     private const val CENTER = 2
+    private const val TOP = 4
     private const val STOP_INSTANTLY = 1
     private const val STOP_NOTCHES_ABSOLUTE = 5
-    private const val OUT_OF_REACH = 100_000f
     private const val MAX_TIME = 1f
 
     private const val WINDOW_WIDTH = 5
