@@ -36,6 +36,13 @@ android {
     }
 
     signingConfigs {
+        // The same key for every build, so a new APK installs over the old one.
+        getByName("debug") {
+            storeFile = rootProject.file(".keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         val basePath = File(System.getProperty("user.home"), ".config/projects/${projectConfig.packageName}")
         create("releaseFoss") {
             setupCredentials(File(basePath, "signing-foss.properties"))
