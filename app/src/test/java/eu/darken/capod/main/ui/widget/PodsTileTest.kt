@@ -86,6 +86,16 @@ class PodsTileTest : BaseTest() {
         tracker.update(2, PodsTileCase.BOTH_IN) shouldBe PodsTileCaseAnimation.LID_OPENS
     }
 
+    @Test fun `a single pod is in use while the other one is in the case`() {
+        fun inUse(le: Boolean = false, re: Boolean = false, lc: Boolean = false, rc: Boolean = false) =
+            PodsTilePod.inUse(leftInEar = le, rightInEar = re, leftCharging = lc, rightCharging = rc)
+        inUse(rc = true) shouldBe PodsTilePod.LEFT
+        inUse(re = true, lc = true) shouldBe PodsTilePod.RIGHT
+        inUse() shouldBe null
+        inUse(lc = true, rc = true) shouldBe null
+        inUse(le = true, re = true, lc = true) shouldBe null
+    }
+
     @Test fun `battery text`() {
         PodsTileStateMapper.formatPercent(0.8f) shouldBe "80%"
         PodsTileStateMapper.formatPercent(1f) shouldBe "100%"

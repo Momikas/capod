@@ -99,13 +99,15 @@ internal fun GlancePodsTileContent(
 
             is PodsTileRenderState.Live -> {
                 val art = PodsTileArt(context, size)
+                val swipePages = PodsTileSwipePages.create(context, state, art, appWidgetId)
                 Box(modifier = GlanceModifier.width(size.width).height(size.height)) {
-                    AndroidRemoteViews(remoteViews = pageViews(context, state, pager, art))
+                    AndroidRemoteViews(remoteViews = swipePages ?: pageViews(context, state, pager, art))
                 }
-                if (state.noise == null) {
-                    Box(modifier = openApp.fillMaxSize()) {}
-                } else {
-                    PageTapAreas(pager.page, state.noise, art.noiseButtonDp, appWidgetId)
+                when {
+                    // Anything on top would keep the swipes from reaching the pages.
+                    swipePages != null -> Unit
+                    state.noise == null -> Box(modifier = openApp.fillMaxSize()) {}
+                    else -> PageTapAreas(pager.page, state.noise, art.noiseButtonDp, appWidgetId)
                 }
             }
         }

@@ -3,50 +3,80 @@
     android:oneshot="true">
     <item
         android:drawable="@drawable/pods_tile_open_left_out_00"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_01"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_02"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_03"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_04"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_05"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_06"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_07"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_08"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_09"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_10"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_11"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_12"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_13"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_14"
-        android:duration="33" />
+        android:duration="40" />
     <item
         android:drawable="@drawable/pods_tile_open_left_out_15"
-        android:duration="33" />
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_16"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_17"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_18"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_19"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_20"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_21"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_22"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_23"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_24"
+        android:duration="40" />
+    <item
+        android:drawable="@drawable/pods_tile_open_left_out_25"
+        android:duration="40" />
 </animation-list>

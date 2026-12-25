@@ -19,6 +19,9 @@ import kotlin.math.roundToInt
  */
 internal class PodsTileArt(private val context: Context, size: DpSize) {
 
+    val widthDp = size.width.value
+    val heightDp = size.height.value
+
     private val density = context.resources.displayMetrics.density
 
     // Widget updates have a memory limit, large tiles are drawn smaller and scaled up.
@@ -53,10 +56,12 @@ internal class PodsTileArt(private val context: Context, size: DpSize) {
     }
 
     fun batteryPage(state: PodsTileRenderState.Live): Bitmap = picture { canvas ->
-        val text = state.batteries.joinToString("  ")
-        // Shrinks on narrow tiles, where "100%  100%  100%" would otherwise be cut off.
-        val pitch = min((width - dp(28f)) / DotMatrixText.columns(text).coerceAtLeast(1), dp(1.6f))
-        val podsSide = side * 0.56f
+        val text = state.batteries.joinToString("   ")
+        // Shrinks on narrow tiles, where the numbers would otherwise be cut off.
+        // A single pod gets more room than a pair.
+        val largestPitch = dp(if (state.isSinglePod) 2.2f else 1.8f)
+        val pitch = min((width - dp(28f)) / DotMatrixText.columns(text).coerceAtLeast(1), largestPitch)
+        val podsSide = side * if (state.isSinglePod) 0.64f else 0.56f
         val gap = min(height * 0.05f, dp(10f))
         val top = (height - podsSide - gap - pitch * DotMatrixText.ROWS) / 2
         canvas.icon(state.podsIcon, width / 2, top, podsSide, tint = null)
@@ -99,6 +104,10 @@ internal class PodsTileArt(private val context: Context, size: DpSize) {
 
     fun dotsActive(onSecondPage: Boolean, @ColorInt color: Int): Bitmap = picture(dp(4f), dp(13f)) { canvas ->
         canvas.dot(if (onSecondPage) dp(11f) else dp(2f), color)
+    }
+
+    fun dotSingle(@ColorInt color: Int): Bitmap = picture(dp(4f), dp(4f)) { canvas ->
+        canvas.dot(dp(2f), color)
     }
 
     private fun Canvas.dot(centerY: Float, @ColorInt dotColor: Int) {

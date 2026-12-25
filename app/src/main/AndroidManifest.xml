@@ -140,6 +140,10 @@
                 android:resource="@xml/pods_tile_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".main.ui.widget.PodsTileModeReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.provider"

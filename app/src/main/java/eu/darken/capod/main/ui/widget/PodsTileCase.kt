@@ -125,3 +125,35 @@ internal val PodDevice.podsTileCase: PodsTileCase?
     } else {
         null
     }
+
+internal enum class PodsTilePod {
+    LEFT,
+    RIGHT,
+    ;
+
+    companion object {
+        /** The pod that is out while the other one is in the case, `null` if it isn't exactly one. */
+        fun inUse(leftInEar: Boolean, rightInEar: Boolean, leftCharging: Boolean, rightCharging: Boolean): PodsTilePod? {
+            // A pod only charges inside the case, but the reading can lag behind the ear detection.
+            val leftInCase = leftCharging && !leftInEar
+            val rightInCase = rightCharging && !rightInEar
+            return when {
+                leftInCase == rightInCase -> null
+                leftInCase -> RIGHT
+                else -> LEFT
+            }
+        }
+    }
+}
+
+internal val PodDevice.podInUse: PodsTilePod?
+    get() = if (hasPodsTileArtwork) {
+        PodsTilePod.inUse(
+            leftInEar = isLeftInEar == true,
+            rightInEar = isRightInEar == true,
+            leftCharging = isLeftPodCharging == true,
+            rightCharging = isRightPodCharging == true,
+        )
+    } else {
+        null
+    }

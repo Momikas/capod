@@ -69,6 +69,8 @@ android {
             include("*.pro")
         }
         debug {
+            // Android runs debuggable apps without most optimizations, which makes the tile slower.
+            isDebuggable = false
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

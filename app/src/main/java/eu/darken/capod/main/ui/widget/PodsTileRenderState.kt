@@ -28,8 +28,9 @@ internal sealed class PodsTileRenderState {
         override val fgColor: Int,
         @DrawableRes val podsIcon: Int,
         val label: String,
-        /** Left, case, right. A single entry for headphones. */
+        /** Left and right, or a single entry for headphones and when only one pod is in use. */
         val batteries: List<String>,
+        val isSinglePod: Boolean,
         /** `null` if the device has no noise control, which also removes the second page. */
         val noise: Noise?,
     ) : PodsTileRenderState()
@@ -107,14 +108,22 @@ internal object PodsTileStateMapper {
         else -> PodsTileRenderState.Live(
             bgColor = bgColor(theme),
             fgColor = fgColor(theme),
-            podsIcon = podsIcon(device),
+            podsIcon = when (device.podInUse) {
+                PodsTilePod.LEFT -> R.drawable.pods_tile_bud_left
+                PodsTilePod.RIGHT -> R.drawable.pods_tile_bud_right
+                null -> podsIcon(device)
+            },
             label = profileLabel ?: device.getLabel(context),
-            batteries = if (device.hasDualPods) {
-                listOf(device.batteryLeft, device.batteryCase, device.batteryRight)
-            } else {
-                listOf(device.batteryHeadset)
+            // Without the case: it only reports while it's open, anything else is an old value.
+            batteries = when {
+                !device.hasDualPods -> listOf(device.batteryHeadset)
+                device.podInUse == PodsTilePod.LEFT -> listOf(device.batteryLeft)
+                device.podInUse == PodsTilePod.RIGHT -> listOf(device.batteryRight)
+                else -> listOf(device.batteryLeft, device.batteryRight)
             }.map(::formatPercent),
-            noise = if (device.hasAncControl) noise(context, device) else null,
+            isSinglePod = device.podInUse != null,
+            // Nothing to control until the pods are connected.
+            noise = if (device.hasAncControl && device.isAapConnected) noise(context, device) else null,
         )
     }
 
@@ -125,14 +134,9 @@ internal object PodsTileStateMapper {
     private fun noise(context: Context, device: PodDevice): PodsTileRenderState.Noise {
         val current = device.pendingAncMode ?: device.ancMode?.current
         if (!device.isAapReady || current == null) {
-            val labelRes = if (device.isAapConnected) {
-                R.string.anc_widget_aap_connecting_label
-            } else {
-                R.string.anc_widget_aap_not_connected_label
-            }
             return PodsTileRenderState.Noise(
                 icon = R.drawable.ic_pods_tile_off,
-                label = context.getString(labelRes),
+                label = context.getString(R.string.anc_widget_aap_connecting_label),
                 next = null,
             )
         }
